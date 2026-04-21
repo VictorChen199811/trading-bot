@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 10 10 15;
+  --surface: 23 23 32;
+  --border: 42 42 54;
+  --text: 235 235 240;
+  --muted: 148 148 160;
+  --accent: 99 102 241;
+}
+
+:root.light {
+  --bg: 245 246 250;
+  --surface: 255 255 255;
+  --border: 226 232 240;
+  --text: 17 24 39;
+  --muted: 100 116 139;
+  --accent: 79 70 229;
+}
+
+html, body, #root { height: 100%; }
+
+* { border-color: rgb(var(--border)); }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgb(var(--border)); border-radius: 6px; }

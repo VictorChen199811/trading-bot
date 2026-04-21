@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run *)",
+      "Bash(python -c \"from app.cryptopulse.state import get_state, set_last_polled_at; from app.api.routes import router; print\\('OK'\\)\")",
+      "Bash(python3 -c \"from app.cryptopulse.state import get_state, set_last_polled_at; from app.api.routes import router; print\\('OK'\\)\")",
+      "Bash(/opt/homebrew/bin/python3.11 -c \"from app.cryptopulse.state import get_state, set_last_polled_at; from app.api.routes import router; print\\('OK'\\)\")",
+      "Bash(.venv/bin/python -c \"from app.cryptopulse.state import get_state, set_last_polled_at; from app.api.routes import router; print\\('OK'\\)\")"
+    ]
+  }
+}

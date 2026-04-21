@@ -1,0 +1,55 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tradingbot
+      POSTGRES_PASSWORD: tradingbot
+      POSTGRES_DB: tradingbot
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tradingbot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./trading-bot-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://tradingbot:tradingbot@postgres:5432/tradingbot
+      BINANCE_API_KEY: ${BINANCE_API_KEY:-}
+      BINANCE_API_SECRET: ${BINANCE_API_SECRET:-}
+      BINANCE_ENV: ${BINANCE_ENV:-testnet}
+      GLOBAL_KILL_SWITCH: ${GLOBAL_KILL_SWITCH:-false}
+      MAX_DAILY_LOSS_PCT: ${MAX_DAILY_LOSS_PCT:-0.05}
+      MAX_STRATEGIES: ${MAX_STRATEGIES:-20}
+      PAPER_INITIAL_BALANCE: ${PAPER_INITIAL_BALANCE:-10000}
+      DEFAULT_TAKER_FEE: ${DEFAULT_TAKER_FEE:-0.0004}
+      DEFAULT_MAKER_FEE: ${DEFAULT_MAKER_FEE:-0.0002}
+      DEFAULT_SLIPPAGE: ${DEFAULT_SLIPPAGE:-0.0001}
+      CORS_ORIGINS: "http://localhost,http://localhost:8080"
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-}
+      DASHBOARD_USERNAME: ${DASHBOARD_USERNAME:-}
+      DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD:-}
+      CRYPTOPULSE_ENABLED: ${CRYPTOPULSE_ENABLED:-false}
+      CRYPTOPULSE_DRY_RUN: ${CRYPTOPULSE_DRY_RUN:-true}
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build: ./trading-bot-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      BACKEND_URL: http://backend:8000
+    ports:
+      - "8080:80"
+
+volumes:
+  postgres_data:

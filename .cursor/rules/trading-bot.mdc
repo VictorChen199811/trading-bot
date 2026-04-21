@@ -1,0 +1,41 @@
+---
+description: Trading Bot 功能盤點與維運脈絡
+alwaysApply: true
+---
+
+# Trading Bot 專案
+
+- **後端核心**: `trading-bot-backend/`（FastAPI + SQLAlchemy async + Alembic）。
+- **前端核心**: `trading-bot-frontend/`（Vite + React + TS + Tailwind + TanStack Query）。
+- **部署核心**: 根目錄 `docker-compose.yml`（`postgres` + `backend` + `frontend`）。
+
+## 目前功能盤點
+
+- **策略交易**: 多策略並行、建立/啟停/暫停/恢復/刪除策略，支援 Spot/Futures、Paper/Live。
+- **網格能力**: `AdvancedGridStrategy` 支援等差/等比、無限網格、auto-shift、停損停利、方向控制。
+- **風控機制**: 全域 kill switch、每日虧損上限、最大策略數限制。
+- **資料與即時**: REST + WebSocket；可查策略、掛單、成交、網格層、PnL、策略日誌。
+- **回測能力**: `/api/strategies/{id}/backtest`，含歷史 OHLCV 回放、train ratio、Monte Carlo。
+- **CryptoPulse**: 獨立頁面與 API（status/config/logs），有 `cryptopulse_settings` 與 `cryptopulse_logs` 表。
+
+## 關鍵路徑速查
+
+- **API**: `trading-bot-backend/app/api/routes.py`。
+- **啟動流程**: `trading-bot-backend/app/main.py`（init_db → risk → load_cryptopulse_state → restore_running）。
+- **策略執行**: `trading-bot-backend/app/strategies/runner.py`、`manager.py`。
+- **交易所抽象**: `trading-bot-backend/app/exchanges/`（`paper.py`、`binance_spot.py`、`binance_futures.py`）。
+- **前端路由**: `trading-bot-frontend/src/App.tsx`（Overview/Strategies/StrategyDetail/NewStrategy/Backtest/Settings/CryptoPulse）。
+
+## Docker 與遷移注意事項
+
+- **Build 加速**: 後端 Dockerfile 已移除 apt 安裝流程；`pip install` 使用 BuildKit cache mount。
+- **上下文縮小**: 前後端皆有 `.dockerignore`，排除 `.venv` / `node_modules`。
+- **前端建置**: Dockerfile 使用 `npm ci` + `package-lock.json`。
+- **遷移同步**: 調整 Alembic 版本檔後，需先 `docker compose build backend` 再執行 migration。
+- **0003 相容處理**: `0003_cryptopulse_logs.py` 已做「表/索引存在即跳過」邏輯，避免重複建表錯誤。
+
+## 協作原則
+
+- **憑證安全**: Live 模式依賴 `.env` 的 `BINANCE_API_KEY` / `BINANCE_API_SECRET`，不得硬編碼。
+- **設定來源**: 後端設定統一經 `app/config.py`；不要分散讀取 `os.environ`。
+- **修改邊界**: 只改任務相關檔案，保持 async 風格與現有命名；行為變更要補測試。

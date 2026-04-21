@@ -1,0 +1,12 @@
+---
+description: 後端 Python / FastAPI 慣例
+globs: trading-bot-backend/**/*.py
+alwaysApply: false
+---
+
+# Backend
+
+- 使用 **async** 路徑：`async_sessionmaker`、`ExchangeClient` 非同步方法。
+- 新功能優先接在 `app/api/routes.py` 或獨立 router 再 `include_router`；DB 變更走 Alembic 新 revision。
+- 交易所邏輯放 `app/exchanges/`；策略純邏輯放 `app/strategies/grid_advanced.py`，I/O 放 `runner.py`。
+- 設定一律經 `app/config.py` 的 `Settings`，勿直接讀 `os.environ` 散落各處。

@@ -1,0 +1,11 @@
+---
+description: 前端 React / TypeScript 慣例
+globs: trading-bot-frontend/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Frontend
+
+- API 使用 `@/lib/api.ts` 的 `request`/`api` 物件；即時事件用 `@/lib/ws.ts` 與 `useWebSocket`。
+- 樣式用 Tailwind + `@/lib/utils.cn`；頁面在 `src/pages/`，共用元件在 `src/components/`。
+- 路由在 `App.tsx`；新增頁面記得掛載路由與導覽 `Layout.tsx`。

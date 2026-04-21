@@ -1,0 +1,2 @@
+# 後端依賴（在專案根目錄執行 pip install -r requirements.txt 即可）
+-r trading-bot-backend/requirements.txt
